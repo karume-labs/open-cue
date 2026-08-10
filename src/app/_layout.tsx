@@ -53,7 +53,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const queryClient = new QueryClient();
 
-// NAV_THEME — colors must match --color-* vars in global.css.
+// NAV_THEME - colors must match --color-* vars in global.css.
 // The app is dark-only, so a single theme is used regardless of OS scheme.
 const NAV_THEME: Theme = {
   ...DarkTheme,

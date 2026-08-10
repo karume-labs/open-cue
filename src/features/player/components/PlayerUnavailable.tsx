@@ -6,7 +6,7 @@ interface PlayerUnavailableProps {
 }
 
 // Shown when a local (download) playback cannot resolve its movie from the
-// persisted state — the download is no longer on the device.
+// persisted state - the download is no longer on the device.
 const PlayerUnavailable: React.FC<PlayerUnavailableProps> = ({ onBack }) => (
   <View className="flex-1 bg-black items-center justify-center gap-4">
     <Text className="text-white font-bold text-lg">Playback unavailable</Text>

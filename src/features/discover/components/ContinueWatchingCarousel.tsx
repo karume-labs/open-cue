@@ -53,7 +53,7 @@ const ContinueWatchingCarousel = () => {
     allKnownMovies[m.id] = m;
   });
 
-  // Latest entry per title — episode entries dedupe to a single show card and
+  // Latest entry per title - episode entries dedupe to a single show card and
   // carry the exact episode to resume.
   const inProgress: Record<
     string,

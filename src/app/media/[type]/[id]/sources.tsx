@@ -20,7 +20,7 @@ import { magnetFromHash } from "@/services/torrents/magnet";
 import type { MovieTorrent } from "@/types/movie";
 
 // Full-screen source picker (replaces the old torrent-picker bottom sheet).
-// Explicitly lists every torrent for a title — search, filter, whole-pack
+// Explicitly lists every torrent for a title - search, filter, whole-pack
 // download, and multi-select bulk download. One-tap play uses auto source
 // selection instead; this screen is for when the user wants to choose.
 
@@ -119,7 +119,7 @@ const SourcesScreen = () => {
     (torrent: MovieTorrent, selectedMode: "stream" | "download") => {
       if (!movie) return;
 
-      // Season/series packs hold many episodes — stream via the season screen
+      // Season/series packs hold many episodes - stream via the season screen
       // (probes the pack), download the whole pack directly.
       if (
         movie.mediaType === "tv" &&
@@ -294,7 +294,7 @@ const SourcesScreen = () => {
         </View>
       )}
 
-      {/* Show all duplicates toggle — visible for all media types */}
+      {/* Show all duplicates toggle - visible for all media types */}
       {hasCollapsedTorrents && (
         <TouchableOpacity
           className="flex-row items-center justify-between px-4 mb-2"

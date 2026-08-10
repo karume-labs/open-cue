@@ -17,7 +17,7 @@ import TorrentDaemon from "~/modules/torrent-daemon";
 // Exports/imports the persisted app state (bookmarks, watch history, download
 // metadata, settings, onboarding) as a single JSON file. Backups are written to
 // the `backups/` subfolder of the Cue folder on shared storage so they survive
-// uninstalls and device switches. Actual video files are NOT included —
+// uninstalls and device switches. Actual video files are NOT included -
 // re-download or keep them on shared storage yourself.
 //
 // Once a Cue folder is chosen it is persisted in MMKV and the export runs
@@ -93,7 +93,7 @@ const writeBackupFile = async (
 
   if (dirUri) {
     // SAF content URI. `File.write()` internally calls `create()` when the
-    // target is missing, which Android rejects for SAF documents — so the file
+    // target is missing, which Android rejects for SAF documents - so the file
     // must already exist before writing. Overwrite semantics are kept by
     // re-creating the file through the SAF-aware `createFile` API.
     const fileUri = getCueSubdirectoryUri(
@@ -112,7 +112,7 @@ const writeBackupFile = async (
         const leftover = new Directory(fileUri);
         if (leftover.exists) leftover.delete();
       } catch {
-        // Nothing blocking there — createFile below surfaces any real error.
+        // Nothing blocking there - createFile below surfaces any real error.
       }
     }
     const dir = new Directory(dirUri);

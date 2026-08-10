@@ -309,7 +309,7 @@ func getLanIP() string {
 func generateToken() string {
 	b := make([]byte, 16)
 	if _, err := rand.Read(b); err != nil {
-		// Fallback — token is only for basic protection, not security-critical
+		// Fallback - token is only for basic protection, not security-critical
 		return "fallback-token"
 	}
 	return fmt.Sprintf("%x", b)
@@ -1296,7 +1296,7 @@ func startStream(t *torrent.Torrent, file *torrent.File) (string, error) {
 
 // StopStreaming stops serving a stream and drops the underlying torrent, so no
 // further pieces are downloaded in the background, then deletes the torrent's
-// on-disk data. Streaming is transient — nothing it downloaded should survive
+// on-disk data. Streaming is transient - nothing it downloaded should survive
 // the stream.
 func StopStreaming(infoHashHex string) error {
 	streamsMu.Lock()

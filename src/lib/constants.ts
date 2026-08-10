@@ -14,7 +14,7 @@ export const EZTV_API_BASE_URLS = [
   "https://eztv.re/api",
 ];
 
-// Continue Watching — percent of runtime watched before a title is
+// Continue Watching - percent of runtime watched before a title is
 // automatically added to / removed from the Continue Watching section.
 export const CONTINUE_WATCHING_MIN_PERCENT = 10;
 export const CONTINUE_WATCHING_MAX_PERCENT = 95; // beyond this = fully watched

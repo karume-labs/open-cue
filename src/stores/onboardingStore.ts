@@ -31,7 +31,7 @@ if (storage.getBoolean(ONBOARDED_KEY) === undefined) {
       storage.set(ONBOARDED_KEY, true);
     }
   } catch {
-    // Corrupt store — treat as not onboarded.
+    // Corrupt store - treat as not onboarded.
   }
 }
 

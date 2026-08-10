@@ -11,7 +11,7 @@ export interface MetadataRefreshResult {
 }
 
 // ─────────────────────────────────────────
-// MOVIES — Derived UI Shapes
+// MOVIES - Derived UI Shapes
 // ─────────────────────────────────────────
 
 // Derived UI-friendly shape used by MovieCard and MovieDetail screens.
@@ -31,8 +31,8 @@ export interface MovieViewModel {
   isOffline: boolean;
   downloadState: DownloadState;
   downloadProgress: number;
-  watchProgress: number; // 0.0–1.0 — currentTime / duration
-  resumeTime: number; // seconds — passed to player on resume
+  watchProgress: number; // 0.0–1.0 - currentTime / duration
+  resumeTime: number; // seconds - passed to player on resume
 }
 
 // Props for the MovieDetail screen components

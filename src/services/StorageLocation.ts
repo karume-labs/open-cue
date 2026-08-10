@@ -10,7 +10,7 @@ import TorrentDaemon from "~/modules/torrent-daemon";
 // updates but NOT uninstall).
 //
 // Shared-storage folders are accessed through Android's SAF grant (a persisted
-// content:// tree URI). JS must use content URIs for create/write — raw
+// content:// tree URI). JS must use content URIs for create/write - raw
 // `file://` paths on external storage fail the WRITE permission check on
 // modern Android, even when the SAF grant exists.
 

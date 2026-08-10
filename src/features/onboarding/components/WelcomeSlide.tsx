@@ -44,7 +44,7 @@ export const WelcomeSlide: React.FC<WelcomeSlideProps> = ({
         </Text>
         <Text className="text-sm text-muted-foreground text-center leading-5">
           Browse thousands of movies, download them for offline viewing, and
-          watch them in a beautiful, feature-rich player — all stored in one
+          watch them in a beautiful, feature-rich player - all stored in one
           folder on your device.
         </Text>
       </View>

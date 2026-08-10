@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────
-// CORE — Shared across all features
+// CORE - Shared across all features
 // ─────────────────────────────────────────
 
 export type ID = string;

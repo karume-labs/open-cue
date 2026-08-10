@@ -34,7 +34,7 @@ export const reconcileDownloads = async ({
     if (!torrent) continue;
 
     if (download.state === "queued") {
-      // Re-add the magnet — anacrolix dedupes by infohash, so this is
+      // Re-add the magnet - anacrolix dedupes by infohash, so this is
       // idempotent if the torrent is already in the client.
       try {
         const magnet =
@@ -60,7 +60,7 @@ export const reconcileDownloads = async ({
       continue;
     }
 
-    // "downloading" — check whether it finished while the app was closed.
+    // "downloading" - check whether it finished while the app was closed.
     const progress =
       download.torrentFileIndex != null
         ? await TorrentDaemon.getFileProgress(

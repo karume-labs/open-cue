@@ -7,7 +7,7 @@ const EPISODE_RE = /S(\d{1,2})[EeXx](\d{1,3})/;
 const SEASON_WORD_RE = /\bSeason\s*(\d{1,2})\b/i;
 // Multi-season range packs: "S01-S09", "S1-7", "S1-S2" etc.
 const SEASON_RANGE_RE = /S(\d{1,2})\s*[-–]\s*S?(\d{1,2})\b/i;
-// Lone season token — the prefix group excludes scene/release-group tags
+// Lone season token - the prefix group excludes scene/release-group tags
 // like "-S20" (preceded by "-") that would otherwise be misread as seasons.
 const LONE_SEASON_RE = /(^|[^A-Za-z0-9-])S(\d{1,2})\b(?!\s*[EeXx])/i;
 const SERIES_RE = /\b(?:complete(?: series)?|full(?: series)?|all seasons?)\b/i;
@@ -76,7 +76,7 @@ const parseTvName = (name: string): StructuredMeta => {
     }
   }
 
-  // Lone "Sxx" — prefix group excludes scene tags like "-S20"
+  // Lone "Sxx" - prefix group excludes scene tags like "-S20"
   const loneSeason = name.match(LONE_SEASON_RE);
   if (loneSeason) {
     const s = Number(loneSeason[2]);

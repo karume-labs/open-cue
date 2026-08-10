@@ -107,7 +107,7 @@ export const useTorrentSourceList = (
     return result;
   }, [groups, filter, movie, showAllTorrents, target.season, target.episode]);
 
-  // True whenever duplicates exist for any media type — does NOT depend on
+  // True whenever duplicates exist for any media type - does NOT depend on
   // showAllTorrents so the toggle stays visible even after being switched on.
   const hasCollapsedTorrents = useMemo(() => {
     if (!movie) return false;

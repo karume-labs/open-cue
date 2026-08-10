@@ -152,7 +152,7 @@ const PlayerDetailScreen = () => {
 
   return (
     <View className="flex-1 bg-black">
-      {/* Video source — hidden when casting (TV is the display) */}
+      {/* Video source - hidden when casting (TV is the display) */}
       {state.videoSource && !cast.isCasting && (
         <Video
           ref={state.videoRef}
@@ -198,7 +198,7 @@ const PlayerDetailScreen = () => {
         show={(state.isPreparing || state.isBuffering) && !cast.isCasting}
       />
 
-      {/* Cast overlay — device name + volume slider */}
+      {/* Cast overlay - device name + volume slider */}
       {cast.isCasting && cast.castDevice && (
         <CastOverlay
           deviceName={cast.castDevice.friendlyName}
@@ -266,7 +266,7 @@ const PlayerDetailScreen = () => {
         onControlsInteract={controls.interactControls}
       />
 
-      {/* Up Next — shown when an episode ends (shows only, outside a queue) */}
+      {/* Up Next - shown when an episode ends (shows only, outside a queue) */}
       {state.ended && nextEpisode && !upNext.upNextDismissed && (
         <UpNextCard
           episode={nextEpisode}

@@ -159,7 +159,7 @@ export const usePlayerCast = (options: PlayerCastOptions) => {
 
         if (cancelled) return;
 
-        // Stop local video playback — the TV is now the display
+        // Stop local video playback - the TV is now the display
         setIsPlaying(false);
 
         const subtitleTrackOptions = subtitleTracks.filter(
@@ -209,7 +209,7 @@ export const usePlayerCast = (options: PlayerCastOptions) => {
     downloadId,
     savedCurrentTime,
     playbackRate,
-    subtitleTracks, // Stop local video playback — the TV is now the display
+    subtitleTracks, // Stop local video playback - the TV is now the display
     setIsPlaying,
     setPlaybackError,
   ]);

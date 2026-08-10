@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────
-// MOVIES — Shared TMDB and state types
+// MOVIES - Shared TMDB and state types
 // ─────────────────────────────────────────
 
 export type DownloadState =

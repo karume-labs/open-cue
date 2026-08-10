@@ -44,7 +44,7 @@ export class ProgressPoller {
           lastRaw = raw;
         }
       } catch {
-        // stats JSON unavailable — use the delta fallback below
+        // stats JSON unavailable - use the delta fallback below
       }
 
       const now = Date.now();

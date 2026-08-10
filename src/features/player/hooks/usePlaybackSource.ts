@@ -12,7 +12,7 @@ interface UsePlaybackSourceOptions {
 }
 
 // Resolves the video source: a live stream URL, a completed local download,
-// or an error dialog — never a silent demo video. Tied to PlaybackState setters
+// or an error dialog - never a silent demo video. Tied to PlaybackState setters
 // so the loading/error state stays in the same place that owns the ref.
 export const usePlaybackSource = ({
   route,

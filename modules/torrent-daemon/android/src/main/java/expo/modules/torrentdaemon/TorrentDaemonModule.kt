@@ -105,7 +105,7 @@ class TorrentDaemonModule : Module() {
     // (/storage/emulated/0/Cue, shown as Internal Storage > Cue) and returns
     // its absolute path, or null on failure. The folder lives outside
     // app-private storage so it survives an uninstall. On Android 11+ this
-    // needs "All files access" — request it first when hasAllFilesAccess() is
+    // needs "All files access" - request it first when hasAllFilesAccess() is
     // false.
     AsyncFunction("createDefaultCueDirectory") Coroutine { ->
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {

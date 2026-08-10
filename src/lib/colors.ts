@@ -1,4 +1,4 @@
-// Design tokens — must match global.css and the tailwind theme.
+// Design tokens - must match global.css and the tailwind theme.
 export const BACKGROUND = "#0A0508"; // --color-background
 export const CARD = "#1C0B24"; // --color-card
 export const FOREGROUND = "#EDE0D0"; // --color-foreground

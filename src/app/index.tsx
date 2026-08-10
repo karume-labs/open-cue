@@ -302,7 +302,7 @@ const OnboardingScreen: React.FC = () => {
       if (slide.type === "notifications") {
         permissionLockRef.current = currentIndex;
         const granted = await requestNotificationPermissions();
-        // Restore scroll position and snap dots back — the system dialog can
+        // Restore scroll position and snap dots back - the system dialog can
         // momentarily shift the FlatList, leaving scrollX at a stale offset.
         flatListRef.current?.scrollToIndex({
           index: currentIndex,

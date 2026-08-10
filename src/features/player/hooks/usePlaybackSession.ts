@@ -127,7 +127,7 @@ export const usePlaybackSession = (options: PlaybackSessionOptions) => {
         setShowControls(false);
         return;
       }
-      // PIP was dismissed — always stop playback and the daemon stream.
+      // PIP was dismissed - always stop playback and the daemon stream.
       saveProgress(currentTimeRef.current);
       setIsPlaying(false);
       if (mode === "stream" && hash) {

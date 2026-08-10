@@ -57,7 +57,7 @@ export async function resolveStreamCastURL(
   const existing = TorrentDaemon.getLanStreamURL(hash);
   if (existing) return existing;
 
-  // Start a new stream — this returns the localhost URL, but the LAN
+  // Start a new stream - this returns the localhost URL, but the LAN
   // server can proxy through the same stream entry.
   await TorrentDaemon.streamTorrent(magnet);
 
@@ -72,7 +72,7 @@ export async function resolveStreamCastURL(
  * Resolves a LAN-reachable URL for a downloaded file.
  */
 export function resolveFileCastURL(filePath: string): string {
-  // File serving is synchronous — the LAN server serves files directly.
+  // File serving is synchronous - the LAN server serves files directly.
   return TorrentDaemon.getLanFileURL(filePath);
 }
 
@@ -108,7 +108,7 @@ export function buildMediaRequest(options: CastMediaOptions): MediaLoadRequest {
           : undefined,
       },
       // Subtitle tracks are passed as media tracks so the receiver can
-      // display them. These are text tracks only — the Default Media
+      // display them. These are text tracks only - the Default Media
       // Receiver supports subtitle text tracks natively.
       mediaTracks: subtitleTracks
         ?.filter((t) => t.id !== "off")

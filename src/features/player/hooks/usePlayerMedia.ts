@@ -29,7 +29,7 @@ export const usePlayerMedia = (options: PlayerMediaOptions) => {
     { enabled: !isLocal },
   );
 
-  // Episode metadata for the active season — powers the "Up Next" card and the
+  // Episode metadata for the active season - powers the "Up Next" card and the
   // in-player episode switcher.
   const { data: seasonEpisodes } = useSeasonEpisodesQuery(
     tmdbId,

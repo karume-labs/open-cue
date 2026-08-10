@@ -21,7 +21,7 @@ import {
   type SortOption,
 } from "@/lib/filtering";
 
-// Raw hex values for native-only props — must match global.css
+// Raw hex values for native-only props - must match global.css
 
 const GENRES = [
   "Action",

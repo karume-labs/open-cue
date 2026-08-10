@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────
-// PLAYER — Video playback, gestures, subtitles
+// PLAYER - Video playback, gestures, subtitles
 // ─────────────────────────────────────────
 
 import type { VideoRef } from "react-native-video";
@@ -25,7 +25,7 @@ export interface PlayerStore {
   isMuted: boolean;
   isPipActive: boolean;
   isControlsVisible: boolean;
-  subtitleDelay: number; // seconds — applied at cue parse time
+  subtitleDelay: number; // seconds - applied at cue parse time
   resizeMode: ResizeMode;
 
   setStatus: (status: PlaybackStatus) => void;
@@ -73,11 +73,11 @@ export interface SubtitleOverlayProps {
   delay: number;
 }
 
-// Subtitle preferences — persisted in Zustand + written to DB
+// Subtitle preferences - persisted in Zustand + written to DB
 export interface SubtitlePreferences {
-  fontSize: number; // sp — default 16
-  color: string; // hex — default "#FFFFFF"
-  backgroundOpacity: number; // 0.0–1.0 — default 0.6
+  fontSize: number; // sp - default 16
+  color: string; // hex - default "#FFFFFF"
+  backgroundOpacity: number; // 0.0–1.0 - default 0.6
   enabled: boolean;
 }
 

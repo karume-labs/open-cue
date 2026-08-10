@@ -51,7 +51,7 @@ const MovieDownloadCard = ({
   const isComplete = state === "complete";
 
   // A per-file download (one episode of a season pack) labels itself from the
-  // file name — "S03E07" — instead of the whole pack's label.
+  // file name - "S03E07" - instead of the whole pack's label.
   const label = useMemo(() => {
     if (download.torrentFileIndex != null && download.torrentFileName) {
       const parsed = parseEpisodeFromName(download.torrentFileName);

@@ -11,7 +11,7 @@ export interface PlaylistEpisode {
 }
 
 export interface PlaylistItem {
-  // `${torrent.hash}:${fileIndex}` — unique across a single pack.
+  // `${torrent.hash}:${fileIndex}` - unique across a single pack.
   id: string;
   movie: Movie;
   torrent: MovieTorrent;

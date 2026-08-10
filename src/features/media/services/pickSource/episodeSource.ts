@@ -92,7 +92,7 @@ export const resolveEpisodeSource = async (
       const file = findFileForEpisode(files, matchSeason, episode);
       if (file) return { torrent: pack, file };
     } catch {
-      // Unprobeable pack (no peers yet) — try the next one.
+      // Unprobeable pack (no peers yet) - try the next one.
     }
   }
 

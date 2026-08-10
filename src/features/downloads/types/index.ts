@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────
-// DOWNLOADS — Torrent daemon + subtitle pipeline
+// DOWNLOADS - Torrent daemon + subtitle pipeline
 // ─────────────────────────────────────────
 
 import type { DownloadState } from "@/types/movies";
@@ -78,7 +78,7 @@ export interface OpenSubtitlesResult {
   download_url: string;
 }
 
-// VTT cue — parsed from the VTT file at player mount
+// VTT cue - parsed from the VTT file at player mount
 export interface SubtitleCue {
   index: number;
   start: number; // seconds

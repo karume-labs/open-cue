@@ -158,7 +158,7 @@ const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
         className="w-full aspect-2/3 rounded-md overflow-hidden justify-end bg-muted"
         resizeMode="cover"
       >
-        {/* Gradient scrim — must use native LinearGradient, so raw hex values needed */}
+        {/* Gradient scrim - must use native LinearGradient, so raw hex values needed */}
         <LinearGradient
           colors={["transparent", `${BACKGROUND}CC`, BACKGROUND]}
           locations={[0, 0.5, 1]}
@@ -182,7 +182,7 @@ const MovieCard = ({ movie, onPress, resumeTarget }: MovieCardProps) => {
           </View>
         )}
 
-        {/* Favorite — top right */}
+        {/* Favorite - top right */}
         <TouchableOpacity
           onPress={handleToggleBookmark}
           activeOpacity={0.7}

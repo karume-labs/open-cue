@@ -109,7 +109,7 @@ const DownloadStorage = () => {
         )}
         {isShared && !cuePath && (
           <Text className="text-xs text-primary mt-1">
-            Shared storage — downloads survive uninstalls.
+            Shared storage - downloads survive uninstalls.
           </Text>
         )}
         {!isShared && (
