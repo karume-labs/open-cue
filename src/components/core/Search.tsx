@@ -1,5 +1,5 @@
-import { SearchIcon } from "lucide-react-native";
-import { View } from "react-native";
+import { SearchIcon, X as XIcon } from "lucide-react-native";
+import { TouchableOpacity, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { MUTED_FOREGROUND } from "@/lib/colors";
@@ -24,6 +24,15 @@ const Search = ({ value, onChangeText }: SearchProps) => {
           autoCapitalize="none"
           autoCorrect={false}
         />
+        {!!value && (
+          <TouchableOpacity
+            onPress={() => onChangeText?.("")}
+            hitSlop={8}
+            accessibilityLabel="Clear search"
+          >
+            <Icon as={XIcon} className="text-muted-foreground/70" size={16} />
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );

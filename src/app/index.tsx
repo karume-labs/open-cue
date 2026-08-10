@@ -23,6 +23,7 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { scheduleOnUI } from "react-native-worklets";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { FolderSelectionSlide } from "@/features/onboarding/components/FolderSelectionSlide";
@@ -301,9 +302,15 @@ const OnboardingScreen: React.FC = () => {
       if (slide.type === "notifications") {
         permissionLockRef.current = currentIndex;
         const granted = await requestNotificationPermissions();
+        // Restore scroll position and snap dots back — the system dialog can
+        // momentarily shift the FlatList, leaving scrollX at a stale offset.
         flatListRef.current?.scrollToIndex({
           index: currentIndex,
           animated: false,
+        });
+        const lockedIndex = currentIndex;
+        scheduleOnUI(() => {
+          scrollX.value = lockedIndex * width;
         });
         permissionLockRef.current = null;
         setPermissions((prev) => ({ ...prev, notifications: granted }));
@@ -315,9 +322,14 @@ const OnboardingScreen: React.FC = () => {
         const granted = await SettingsPermission.requestWriteSettings().catch(
           () => false,
         );
+        // Restore scroll position and snap dots back.
         flatListRef.current?.scrollToIndex({
           index: currentIndex,
           animated: false,
+        });
+        const lockedIndex = currentIndex;
+        scheduleOnUI(() => {
+          scrollX.value = lockedIndex * width;
         });
         permissionLockRef.current = null;
         setPermissions((prev) => ({ ...prev, writeSettings: granted }));

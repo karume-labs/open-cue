@@ -58,7 +58,7 @@ const FilterBottomSheetButton = ({
   onFilterChange,
 }: FilterBottomSheetButtonProps) => {
   const bottomSheetRef = useRef<BottomSheetModal>(null);
-  const snapPoints = useMemo(() => ["50%"], []);
+  const snapPoints = useMemo(() => ["75%"], []);
 
   const [applied, setApplied] = useState<FilterState>(DEFAULT_FILTERS);
   const [draft, setDraft] = useState<FilterState>(DEFAULT_FILTERS);
