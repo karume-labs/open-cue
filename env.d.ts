@@ -4,3 +4,6 @@ declare namespace NodeJS {
     readonly EXPO_PUBLIC_TMDB_API_KEY?: string;
   }
 }
+
+// Allow side-effect imports of CSS files (e.g. NativeWind / global.css)
+declare module "*.css" {}
