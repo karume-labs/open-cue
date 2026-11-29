@@ -57,13 +57,25 @@ export const fetchDiscoverPage = async (
   };
 };
 
+// A torrent index can hang indefinitely. Keep the detail page usable by
+// rendering the TMDB metadata without sources when the search takes too long.
+const TORRENT_SEARCH_TIMEOUT_MS = 12_000;
+
 export const fetchMediaDetailWithTorrents = async (
   mediaType: MediaType,
   id: number,
 ): Promise<Movie> => {
   const movie = await fetchMediaDetail(mediaType, id);
   try {
-    const torrents = await searchTorrents(movie);
+    const torrents = await Promise.race([
+      searchTorrents(movie).catch((error: unknown) => {
+        console.error("Failed to fetch torrents:", error);
+        return [] as Movie["torrents"];
+      }),
+      new Promise<Movie["torrents"]>((resolve) =>
+        setTimeout(() => resolve([]), TORRENT_SEARCH_TIMEOUT_MS),
+      ),
+    ]);
     return { ...movie, torrents };
   } catch (error) {
     console.error("Failed to fetch torrents:", error);
