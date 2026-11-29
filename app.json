@@ -33,7 +33,12 @@
           "enableAndroidPictureInPicture": true
         }
       ],
-      "react-native-google-cast",
+      [
+        "react-native-google-cast",
+        {
+          "androidPlayServicesCastFrameworkVersion": "22.3.1"
+        }
+      ],
       [
         "expo-build-properties",
         {
