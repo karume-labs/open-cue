@@ -1,6 +1,10 @@
 import { getDownloadsStoragePath } from "@/services/StorageLocation";
 import TorrentDaemon from "~/modules/torrent-daemon";
 
+// Torrent providers expose info hashes in mixed case, while the Go daemon
+// keys streams by lowercase hex. Normalize once so start and stop always match.
+const normalizeHash = (hash: string): string => hash.trim().toLowerCase();
+
 // Streams torrents live over a localhost HTTP URL served by the Go daemon.
 // The daemon fetches pieces on demand (sequentially ahead of the read
 // position), so playback starts long before the file is fully downloaded.
@@ -37,7 +41,7 @@ class StreamManager {
   // Starts streaming a torrent and returns the local URL to play. Idempotent
   // per stream key: an already-active stream returns its existing URL.
   async startStreaming(magnet: string, hash: string): Promise<string> {
-    return this.startStreamingInternal(hash, undefined, () =>
+    return this.startStreamingInternal(normalizeHash(hash), undefined, () =>
       TorrentDaemon.streamTorrent(magnet),
     );
   }
@@ -49,7 +53,7 @@ class StreamManager {
     hash: string,
     index: number,
   ): Promise<string> {
-    return this.startStreamingInternal(hash, index, () =>
+    return this.startStreamingInternal(normalizeHash(hash), index, () =>
       TorrentDaemon.streamTorrentFile(magnet, index),
     );
   }
@@ -94,8 +98,9 @@ class StreamManager {
   // remembered and applied as soon as the start completes. Stops for unknown
   // hashes are no-ops.
   async stopStreaming(hash: string) {
+    const normalized = normalizeHash(hash);
     const keys = [...this.streamUrls.keys(), ...this.pendingStarts].filter(
-      (key) => key === hash || key.startsWith(`${hash}:`),
+      (key) => key === normalized || key.startsWith(`${normalized}:`),
     );
 
     for (const key of keys) {
@@ -109,7 +114,7 @@ class StreamManager {
 
     if (keys.length === 0) return;
     try {
-      await TorrentDaemon.stopStreaming(hash);
+      await TorrentDaemon.stopStreaming(normalized);
     } catch (error) {
       console.error("Failed to stop stream:", error);
     }
