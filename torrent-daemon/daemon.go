@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"net"
 	"net/http"
@@ -20,6 +21,8 @@ import (
 
 	"github.com/anacrolix/torrent"
 	"github.com/anacrolix/torrent/storage"
+	sqlite "github.com/go-llsqlite/adapter"
+	"github.com/go-llsqlite/adapter/sqlitex"
 	"golang.org/x/time/rate"
 )
 
@@ -32,6 +35,11 @@ const warmupBytes = 512 * 1024
 
 // warmupTimeout bounds how long we wait for the warm-up bytes.
 const warmupTimeout = 15 * time.Second
+
+// streamMarkerFile marks a directory as transient stream data. It lets the
+// cleaner remove leftovers from crashed/backgrounded sessions without ever
+// touching permanent downloads or files the user placed in the media folder.
+const streamMarkerFile = ".cue-stream"
 
 // streamReadahead is how far ahead of the current read position the client
 // keeps fetching while streaming, giving a comfortable playback buffer.
@@ -150,6 +158,7 @@ func stopStreamServer() {
 	// nothing is left behind.
 	for _, d := range dropped {
 		removeStreamData(d.name)
+		clearStreamPieceCompletion(d.hash)
 	}
 }
 
@@ -507,6 +516,12 @@ func Start(storagePath string) error {
 	// The client does not close a custom DefaultStorage, so close it here on
 	// shutdown once the client is done with it.
 	storageCloser = mmapStorage.Close
+
+	// A previous process may have been killed mid-stream. Remove only marked
+	// stream directories; permanent downloads are never marked.
+	if err := cleanupStreamingDirectories(); err != nil {
+		log.Printf("failed to clean up stale stream data: %v", err)
+	}
 
 	return startStreamServer()
 }
@@ -1283,6 +1298,17 @@ func startStream(t *torrent.Torrent, file *torrent.File) (string, error) {
 
 	hash := t.InfoHash().HexString()
 
+	// Mark the torrent's directory as transient stream data so a later start
+	// or the periodic cleanup can remove it if the app dies before stopStreaming.
+	if info := t.Info(); info != nil && info.Name != "" && info.Name != "." && info.Name != ".." {
+		dir := filepath.Join(dataDir, filepath.Base(info.Name))
+		if err := os.MkdirAll(dir, 0o755); err == nil {
+			if err := os.WriteFile(filepath.Join(dir, streamMarkerFile), []byte(hash), 0o644); err != nil {
+				log.Printf("failed to mark stream directory %s: %v", dir, err)
+			}
+		}
+	}
+
 	streamsMu.Lock()
 	streams[hash] = &streamEntry{
 		size: file.Length(),
@@ -1299,6 +1325,9 @@ func startStream(t *torrent.Torrent, file *torrent.File) (string, error) {
 // on-disk data. Streaming is transient - nothing it downloaded should survive
 // the stream.
 func StopStreaming(infoHashHex string) error {
+	// Info hashes arrive from JS providers in mixed case; the map uses the
+	// lowercase hex form produced by InfoHash().HexString().
+	infoHashHex = strings.ToLower(strings.TrimSpace(infoHashHex))
 	streamsMu.Lock()
 	entry := streams[infoHashHex]
 	if entry == nil {
@@ -1314,6 +1343,7 @@ func StopStreaming(infoHashHex string) error {
 	streamsMu.Unlock()
 
 	removeStreamData(name)
+	clearStreamPieceCompletion(infoHashHex)
 	return nil
 }
 
@@ -1337,6 +1367,34 @@ func stopStreamingEntry(infoHashHex string) {
 	streamsMu.Unlock()
 
 	removeStreamData(name)
+	clearStreamPieceCompletion(infoHashHex)
+}
+
+// clearStreamPieceCompletion drops the persisted "piece complete" flags for a
+// streamed torrent. anacrolix/torrent keeps completion state in .torrent.db;
+// when we delete the stream's files on exit those flags must go too, otherwise
+// replaying the same magnet reads zero-filled sparse files instead of fetching
+// the pieces again (ExoPlayer then fails with an unrecognized input format).
+func clearStreamPieceCompletion(infoHashHex string) {
+	infoHashHex = strings.ToLower(strings.TrimSpace(infoHashHex))
+	if infoHashHex == "" || dataDir == "" {
+		return
+	}
+	db, err := sqlite.OpenConn(filepath.Join(dataDir, ".torrent.db"), 0)
+	if err != nil {
+		log.Printf("failed to open piece completion db: %v", err)
+		return
+	}
+	defer db.Close()
+	err = sqlitex.Exec(
+		db,
+		`delete from piece_completion where infohash=?`,
+		func(_ *sqlite.Stmt) error { return nil },
+		infoHashHex,
+	)
+	if err != nil {
+		log.Printf("failed to clear piece completion for %s: %v", infoHashHex, err)
+	}
 }
 
 // removeStreamData deletes a streamed torrent's directory from the data dir.
@@ -1359,12 +1417,34 @@ func removeStreamData(name string) {
 	}
 }
 
+// containsVisibleFile reports whether a directory tree holds any non-hidden
+// file. Aborted metadata probes can leave nested empty folders behind.
+func containsVisibleFile(dir string) bool {
+	found := false
+	_ = filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if !entry.IsDir() && !strings.HasPrefix(entry.Name(), ".") {
+			found = true
+			return filepath.SkipAll
+		}
+		return nil
+	})
+	return found
+}
+
 /*
 cleanupStreamingDirectories removes empty or inactive streaming directories
 to prevent disk accumulation. This is called periodically by the background
 task system to clean up orphaned stream data.
 */
 func cleanupStreamingDirectories() error {
+	// The daemon may not have been started yet when the background task runs.
+	if dataDir == "" {
+		return nil
+	}
+
 	streamsMu.RLock()
 	defer streamsMu.RUnlock()
 
@@ -1405,9 +1485,8 @@ func cleanupStreamingDirectories() error {
 		}
 	}
 
-	// Now clean up any directories that are no longer associated with any active stream
-	// This finds orphaned directories that were left behind when streams ended
-	streamDirs := make(map[string]string) // name -> directory path
+	// Names of directories belonging to streams that are still active.
+	streamDirs := make(map[string]bool)
 	for _, entry := range streams {
 		if entry == nil {
 			continue
@@ -1416,66 +1495,54 @@ func cleanupStreamingDirectories() error {
 		if info == nil || info.Name == "" || info.Name == "." || info.Name == ".." {
 			continue
 		}
-		streamDirs[info.Name] = filepath.Join(dataDir, filepath.Base(info.Name))
+		streamDirs[filepath.Base(info.Name)] = true
 	}
 
-	// Walk through all directories in dataDir and remove those not in streamDirs
-	if err := filepath.Walk(dataDir, func(path string, info os.FileInfo, err error) error {
-		if err != nil {
-			return nil // Skip directories that can't be read
-		}
-		if !info.IsDir() {
-			return nil
-		}
-
-		// Skip special directories
-		if path == dataDir {
-			return filepath.SkipDir
-		}
-
-		// Get the base directory name
-		dirName := filepath.Base(path)
-		if dirName == "." || dirName == ".." {
-			return filepath.SkipDir
-		}
-
-		// Check if this directory is in our active streams
-		_, isActive := streamDirs[dirName]
-		if isActive {
-			return filepath.SkipDir // Skip active stream directories
-		}
-
-		// For orphaned directories, check if they're empty or just contain metadata
-		// We need to check if this might be a streaming directory (torrent-based)
-		// By checking for a .torrent file or typical streaming metadata files
-		entries, err := os.ReadDir(path)
-		if err != nil {
-			return nil
-		}
-
-		// Count non-hidden files and directories
-		fileCount := 0
-		for _, entry := range entries {
-			if !strings.HasPrefix(entry.Name(), ".") {
-				fileCount++
-			}
-		}
-
-		// If the directory has only hidden files or is empty, clean it up
-		// This is more aggressive for streaming directories since they
-		// don't contain permanent data
-		if fileCount == 0 {
-			if err := os.RemoveAll(path); err != nil {
-				log.Printf("Failed to cleanup empty orphaned stream directory %s: %v", path, err)
-			}
-		}
-
-		return filepath.SkipDir
-	}); err != nil {
+	// Only inspect top-level directories: permanent downloads live here too
+	// and must never be touched. A directory is removable when it is marked
+	// as stream data (see streamMarkerFile) or when it contains no visible
+	// files at all (e.g. left behind by an aborted metadata probe).
+	topLevel, err := os.ReadDir(dataDir)
+	if err != nil {
 		return err
+	}
+	for _, item := range topLevel {
+		if !item.IsDir() || streamDirs[item.Name()] {
+			continue
+		}
+		path := filepath.Join(dataDir, item.Name())
+		children, err := os.ReadDir(path)
+		if err != nil {
+			continue
+		}
+		marked := false
+		markerHash := ""
+		for _, child := range children {
+			if child.Name() == streamMarkerFile {
+				marked = true
+				if data, err := os.ReadFile(filepath.Join(path, streamMarkerFile)); err == nil {
+					markerHash = strings.TrimSpace(string(data))
+				}
+				break
+			}
+		}
+		if !marked && containsVisibleFile(path) {
+			continue
+		}
+		if err := os.RemoveAll(path); err != nil {
+			log.Printf("failed to remove orphaned stream directory %s: %v", path, err)
+		} else if marked {
+			clearStreamPieceCompletion(markerHash)
+		}
 	}
 
 	return nil
+}
+
+// CleanupStreamingDirectories is the gomobile-exposed entry point used by the
+// JS background task to clear orphaned stream data.
+func CleanupStreamingDirectories() error {
+	return cleanupStreamingDirectories()
 }
 
 // largestVideoFile returns the biggest video file in a torrent, which is the

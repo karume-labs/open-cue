@@ -260,6 +260,11 @@ class TorrentDaemonModule : Module() {
       Daemon.stopStreaming(infoHash)
     }
 
+    // Removes stream data left behind by crashed or backgrounded sessions.
+    AsyncFunction("cleanupStreamingDirectories") {
+      Daemon.cleanupStreamingDirectories()
+    }
+
     AsyncFunction("startDownloadNotifications") { downloads: List<Map<String, Any?>> ->
       startService(downloadsJson(downloads))
     }
