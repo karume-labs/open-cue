@@ -122,6 +122,7 @@ const PlayerDetailScreen = () => {
     } else {
       state.videoRef.current?.seek(time);
     }
+    state.currentTimeRef.current = time;
     state.setCurrentTime(time);
   };
 
@@ -159,7 +160,9 @@ const PlayerDetailScreen = () => {
           source={{ uri: state.videoSource }}
           style={StyleSheet.absoluteFill}
           resizeMode="contain"
-          paused={!state.isPlaying || state.isPreparing}
+          paused={
+            !state.isPlaying || state.isPreparing || state.showResumeDialog
+          }
           rate={state.rate}
           selectedTextTrack={subs.videoTextTrack}
           subtitleStyle={subtitleStyle}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { PlaybackState } from "@/features/player/hooks/usePlaybackState";
 import type { PlayerRoute } from "@/features/player/hooks/usePlayerRoute";
 import { useAppStore } from "@/features/shared/store/useAppStore";
@@ -28,6 +28,10 @@ export const usePlaybackResume = ({
   const { watchKey, mediaId, savedCurrentTime } = route;
 
   const updateWatchHistory = useAppStore((store) => store.updateWatchHistory);
+  // One seek per source/resume decision. The dialog can be open while the
+  // video advances from zero, so the saved time must still be applied when the
+  // user taps Resume, not only while currentTime is exactly zero.
+  const resumedSourceRef = useRef<string | null>(null);
 
   const saveProgress = useCallback(
     (time: number) => {
@@ -60,30 +64,27 @@ export const usePlaybackResume = ({
     setShowResumeDialog,
   ]);
 
-  // Seek once the source is ready, honoring the resume decision.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: videoRef is stable; the seek fires when the source is ready.
+  // Seek once per source when the resume decision is made. Waiting on
+  // currentTime === 0 breaks if the player advanced while the dialog was open.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: videoRef is stable; the seek fires when the source or decision changes.
   useEffect(() => {
     if (!movie || !state.videoSource) return;
-    if (
-      resumeMode === "resume" &&
-      savedCurrentTime > 0 &&
-      state.currentTime === 0
-    ) {
+    const source = state.videoSource;
+    if (resumedSourceRef.current === source) return;
+
+    if (resumeMode === "resume" && savedCurrentTime > 0) {
+      // Give the player a moment to load the source before seeking.
       const timer = setTimeout(() => {
         state.videoRef.current?.seek(savedCurrentTime);
+        resumedSourceRef.current = source;
       }, 500);
       return () => clearTimeout(timer);
     }
     if (resumeMode === "restart") {
       state.videoRef.current?.seek(0);
+      resumedSourceRef.current = source;
     }
-  }, [
-    movie,
-    state.videoSource,
-    resumeMode,
-    savedCurrentTime,
-    state.currentTime,
-  ]);
+  }, [movie, state.videoSource, resumeMode, savedCurrentTime]);
 
   return { saveProgress };
 };

@@ -40,9 +40,10 @@ export const useSeekGestures = (options: SeekGesturesOptions) => {
       } else {
         videoRef.current?.seek(time);
       }
+      currentTimeRef.current = time;
       setCurrentTime(time);
     },
-    [isCasting, castClient, videoRef, setCurrentTime],
+    [isCasting, castClient, videoRef, currentTimeRef, setCurrentTime],
   );
 
   const seekForward = useCallback(() => {
