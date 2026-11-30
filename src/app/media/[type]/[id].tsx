@@ -73,6 +73,7 @@ const MediaDetailScreen = () => {
   const {
     isPlayLoading,
     isDownloadLoading,
+    primaryPlayLabel,
     playEpisodeRef,
     handlePrimaryPlay,
     handleDownloadEpisode,
@@ -83,6 +84,7 @@ const MediaDetailScreen = () => {
     mediaId,
     seasons,
     activeSeason,
+    activeEpisodes,
     preferredQuality,
     setLoadingEpisode,
   });
@@ -168,6 +170,7 @@ const MediaDetailScreen = () => {
               progress={progress}
               isPlayLoading={isPlayLoading}
               isDownloadLoading={isDownloadLoading}
+              playLabel={primaryPlayLabel}
               onPrimaryPlay={handlePrimaryPlay}
               onDownloadPress={handleDownloadPress}
             />

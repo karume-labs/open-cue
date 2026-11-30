@@ -87,6 +87,21 @@ export const buildTorrentGroups = (movie: Movie | null): TorrentGroup[] => {
   return groups;
 };
 
+// Episode torrents can cover a range (e.g. S02E01-E05); treat any episode in
+// that range as an exact match for the targeted episode.
+export const torrentMatchesEpisode = (
+  torrent: MovieTorrent,
+  season: number,
+  episode: number,
+): boolean =>
+  torrent.kind === "episode" &&
+  torrent.season === season &&
+  torrent.episode != null &&
+  (torrent.episode === episode ||
+    (torrent.episodeEnd != null &&
+      episode >= torrent.episode &&
+      episode <= torrent.episodeEnd));
+
 export const torrentSearchText = (torrent: MovieTorrent): string => {
   const parts = [torrent.label, torrent.quality, torrent.size];
   if (torrent.magnet) {

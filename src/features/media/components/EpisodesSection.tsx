@@ -48,12 +48,15 @@ export const EpisodesSection = ({
 
   return (
     <View className="mb-8">
-      <Text className="text-base font-bold text-foreground mb-3">Episodes</Text>
+      <Text className="text-base font-bold text-foreground mb-3">Seasons</Text>
       <SeasonPicker
         seasons={seasons}
         activeSeason={activeSeason}
         onSelect={onSelectSeason}
       />
+      <Text className="text-base font-bold text-foreground mt-4 mb-1">
+        Episodes
+      </Text>
       {showToolbar && (
         <EpisodesSearchToolbar
           searchQuery={searchQuery}

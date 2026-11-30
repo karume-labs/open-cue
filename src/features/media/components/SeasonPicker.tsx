@@ -25,6 +25,8 @@ export const SeasonPicker = ({
           <TouchableOpacity
             key={season}
             onPress={() => onSelect(season)}
+            accessibilityLabel={`Season ${season}`}
+            accessibilityState={{ selected }}
             activeOpacity={0.7}
             className={`px-4 py-2 rounded-md border ${
               selected ? "bg-primary border-primary" : "bg-muted border-border"

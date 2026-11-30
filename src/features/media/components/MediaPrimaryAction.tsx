@@ -17,6 +17,7 @@ interface MediaPrimaryActionProps {
   progress: number;
   isPlayLoading?: boolean;
   isDownloadLoading?: boolean;
+  playLabel?: string;
   onPrimaryPlay: () => void;
   onDownloadPress: () => void;
 }
@@ -85,6 +86,7 @@ export const MediaPrimaryAction = ({
   progress,
   isPlayLoading,
   isDownloadLoading,
+  playLabel,
   onPrimaryPlay,
   onDownloadPress,
 }: MediaPrimaryActionProps) => {
@@ -140,7 +142,7 @@ export const MediaPrimaryAction = ({
           />
         )}
         <Text className="text-primary-foreground font-bold text-base">
-          Watch Now
+          {playLabel ?? "Watch Now"}
         </Text>
       </TouchableOpacity>
       <TouchableOpacity

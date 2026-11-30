@@ -19,6 +19,7 @@ interface UseMediaDetailActionsOptions {
   mediaId: string;
   seasons: number[];
   activeSeason: number | undefined;
+  activeEpisodes: TvEpisode[] | undefined;
   preferredQuality: string;
   setLoadingEpisode: (episode: number | null) => void;
 }
@@ -33,6 +34,7 @@ export const useMediaDetailActions = ({
   mediaId,
   seasons,
   activeSeason,
+  activeEpisodes,
   preferredQuality,
   setLoadingEpisode,
 }: UseMediaDetailActionsOptions) => {
@@ -40,6 +42,38 @@ export const useMediaDetailActions = ({
   const watchHistory = useAppStore((store) => store.watchHistory);
   const [isPlayLoading, setIsPlayLoading] = useState(false);
   const [isDownloadLoading, setIsDownloadLoading] = useState(false);
+
+  // "Watch Now" follows the season the user selected, not the last watched
+  // episode from a different season.
+  const targetSeason = activeSeason ?? seasons[0];
+  const seasonWatchHistory = Object.fromEntries(
+    Object.entries(watchHistory).filter(([key]) =>
+      targetSeason == null
+        ? false
+        : key.startsWith(
+            `${mediaId}:s${String(targetSeason).padStart(2, "0")}e`,
+          ),
+    ),
+  );
+  const nextEpisode =
+    movie?.mediaType === "tv" && targetSeason != null
+      ? (nextEpisodeToPlay(
+          mediaId,
+          [
+            {
+              season: targetSeason,
+              count:
+                activeEpisodes && activeEpisodes.length > 0
+                  ? activeEpisodes.length
+                  : Number.MAX_SAFE_INTEGER,
+            },
+          ],
+          seasonWatchHistory,
+        ) ?? { season: targetSeason, episode: 1 })
+      : undefined;
+  const primaryPlayLabel = nextEpisode
+    ? `Watch S${nextEpisode.season}E${nextEpisode.episode}`
+    : undefined;
 
   const playEpisodeRef = async (season: number, episode: number) => {
     if (movie?.mediaType !== "tv") return;
@@ -72,11 +106,10 @@ export const useMediaDetailActions = ({
         openSources(movie, "stream");
         return;
       }
-      const target = nextEpisodeToPlay(
-        mediaId,
-        seasons.map((season) => ({ season, count: Number.MAX_SAFE_INTEGER })),
-        watchHistory,
-      ) ?? { season: seasons[0], episode: 1 };
+      const target = nextEpisode ?? {
+        season: targetSeason ?? seasons[0],
+        episode: 1,
+      };
 
       const local = findLocalEpisodeDownload(
         movie,
@@ -131,7 +164,11 @@ export const useMediaDetailActions = ({
     if (!movie) return;
     setIsDownloadLoading(true);
     try {
-      openSources(movie, "download");
+      openSources(
+        movie,
+        "download",
+        targetSeason != null ? { season: targetSeason } : undefined,
+      );
       // Since openSources is just routing, we simulate a brief delay so the user sees feedback
       await new Promise((r) => setTimeout(r, 300));
     } finally {
@@ -142,6 +179,7 @@ export const useMediaDetailActions = ({
   return {
     isPlayLoading,
     isDownloadLoading,
+    primaryPlayLabel,
     playEpisodeRef,
     handlePrimaryPlay,
     handleDownloadEpisode,

@@ -24,6 +24,13 @@ import type { MovieTorrent } from "@/types/movie";
 // download, and multi-select bulk download. One-tap play uses auto source
 // selection instead; this screen is for when the user wants to choose.
 
+const parseTargetNumber = (value?: string | string[]): number | undefined => {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (raw == null || raw.trim() === "") return undefined;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+};
+
 const SourcesScreen = () => {
   const params = useLocalSearchParams<{
     type: string;
@@ -42,18 +49,8 @@ const SourcesScreen = () => {
       ? "download"
       : "stream";
   const target = {
-    season:
-      params.season != null
-        ? Number(
-            Array.isArray(params.season) ? params.season[0] : params.season,
-          )
-        : undefined,
-    episode:
-      params.episode != null
-        ? Number(
-            Array.isArray(params.episode) ? params.episode[0] : params.episode,
-          )
-        : undefined,
+    season: parseTargetNumber(params.season),
+    episode: parseTargetNumber(params.episode),
   };
 
   const {
@@ -94,6 +91,10 @@ const SourcesScreen = () => {
   const handleRetry = useCallback(async () => {
     await refetch();
   }, [refetch]);
+
+  const handleClearTarget = useCallback(() => {
+    router.setParams({ season: undefined, episode: undefined });
+  }, []);
 
   const handleOpenSeason = useCallback(
     (torrent: MovieTorrent) => {
@@ -244,7 +245,7 @@ const SourcesScreen = () => {
               : `Season ${target.season}`}
           </Text>
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={handleClearTarget}
             hitSlop={8}
             className="p-1"
           >
@@ -324,7 +325,7 @@ const SourcesScreen = () => {
         selection={selection}
         target={target}
         onRetry={handleRetry}
-        onShowAll={() => router.setParams({ season: "", episode: "" })}
+        onShowAll={handleClearTarget}
         onSelect={handleSelect}
         onToggle={toggleTorrent}
         onOpenSeason={handleOpenSeason}
