@@ -1,5 +1,6 @@
 import { THEPIRATEBAY_API_BASE_URL } from "@/lib/constants";
 import { formatSize } from "@/lib/format";
+import { fetchWithTimeout } from "@/services/torrents/http";
 import { magnetFromHash } from "@/services/torrents/magnet";
 import { parseQuality, parseSizeBytes } from "@/services/torrents/parsing";
 import type { Movie, MovieTorrent } from "@/types/movie";
@@ -30,7 +31,7 @@ const fetchTpbTorrents = async (
   )}`;
   if (category) url += `&cat=${category}`;
 
-  const response = await fetch(url);
+  const response = await fetchWithTimeout(url);
   if (!response.ok) return [];
 
   const results = (await response.json()) as TpbResult[] | string;

@@ -1,5 +1,6 @@
 import { EZTV_API_BASE_URLS } from "@/lib/constants";
 import { formatSize } from "@/lib/format";
+import { fetchWithTimeout } from "@/services/torrents/http";
 import { magnetFromHash } from "@/services/torrents/magnet";
 import { parseQuality, parseSizeBytes } from "@/services/torrents/parsing";
 import type { Movie, MovieTorrent } from "@/types/movie";
@@ -34,7 +35,7 @@ const fetchEztvTorrents = async (movie: Movie): Promise<MovieTorrent[]> => {
       const url = `${base}/get-torrents?imdb_id=${encodeURIComponent(
         movie.imdb_id,
       )}`;
-      const response = await fetch(url);
+      const response = await fetchWithTimeout(url, undefined, 2_500);
       if (!response.ok) continue;
       const data = await response.json();
       const results = (

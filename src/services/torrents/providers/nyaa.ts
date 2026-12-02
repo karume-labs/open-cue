@@ -1,4 +1,5 @@
 import { NYAA_RSS_BASE_URL } from "@/lib/constants";
+import { fetchWithTimeout } from "@/services/torrents/http";
 import { magnetFromHash } from "@/services/torrents/magnet";
 import { parseQuality } from "@/services/torrents/parsing";
 import type { Movie, MovieTorrent } from "@/types/movie";
@@ -45,7 +46,7 @@ const fetchNyaaTorrents = async (movie: Movie): Promise<MovieTorrent[]> => {
     movie.title,
   )}&c=1_2&f=0`;
 
-  const response = await fetch(url);
+  const response = await fetchWithTimeout(url);
   if (!response.ok) return [];
 
   const xml = await response.text();
